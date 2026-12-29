@@ -23,6 +23,7 @@ const STRUCTURE = {
   'dir3/filelink2': '~dir2/file1',
 };
 const TEST_DIR_PATH = `dir3${path.sep}dir4`;
+const defer = typeof setImmediate === 'function' ? setImmediate : (fn: () => void) => setTimeout(fn, 0);
 
 describe('walk', () => {
   describe('concurrency', () => {
@@ -99,7 +100,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(callback, 10);
+            defer(callback);
           },
           { callbacks: true, concurrency: 1 },
           (err) => {
@@ -118,7 +119,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(callback, 10);
+            defer(callback);
           },
           { callbacks: true, concurrency: 5 },
           (err) => {
@@ -137,7 +138,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(callback, 10);
+            defer(callback);
           },
           { callbacks: true, concurrency: Infinity },
           (err) => {
@@ -322,7 +323,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(callback, 10);
+            defer(callback);
           },
           {
             depth: 0,
@@ -347,7 +348,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(callback, 10);
+            defer(callback);
           },
           {
             depth: 1,
@@ -372,7 +373,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(callback, 10);
+            defer(callback);
           },
           {
             depth: 2,
@@ -397,7 +398,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(callback, 10);
+            defer(callback);
           },
           {
             depth: Infinity,
@@ -544,9 +545,9 @@ describe('walk', () => {
         walk(
           TEST_DIR,
           (_entry: Entry, callback) => {
-            setTimeout(() => {
+            defer(() => {
               callback(new Error('Failed'));
-            }, 10);
+            });
           },
           { callbacks: true },
           (err) => {
@@ -784,7 +785,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry, callback): void => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(() => {
+            defer(() => {
               callback(undefined, false);
             });
           },
@@ -803,7 +804,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(() => {
+            defer(() => {
               callback(undefined, entry.path !== 'dir2');
             });
           },
@@ -822,7 +823,7 @@ describe('walk', () => {
           TEST_DIR,
           (entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(() => {
+            defer(() => {
               callback(undefined, !(entry.stats?.isDirectory() ?? false) || stringStartsWith(entry.path, TEST_DIR_PATH));
             });
           },
@@ -916,9 +917,9 @@ describe('walk', () => {
           TEST_DIR,
           (entry: Entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(() => {
+            defer(() => {
               callback(undefined, false);
-            }, 10);
+            });
           },
           { async: true },
           () => {
@@ -935,9 +936,9 @@ describe('walk', () => {
           TEST_DIR,
           (entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(() => {
+            defer(() => {
               callback(undefined, entry.path !== 'dir2');
-            }, 10);
+            });
           },
           { async: true },
           () => {
@@ -954,9 +955,9 @@ describe('walk', () => {
           TEST_DIR,
           (entry, callback) => {
             spys(entry.stats as NonNullable<Entry['stats']>);
-            setTimeout(() => {
+            defer(() => {
               callback(undefined, !(entry.stats?.isDirectory() ?? false) || stringStartsWith(entry.path, 'dir3/dir4'));
-            }, 10);
+            });
           },
           { async: true },
           () => {
